@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Cell Arena — IA Adaptativa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="Área do jogo"></canvas>
+
+  <div id="hud" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>CELL <b>ARENA</b></span>
+      </div>
+      <div class="stats" aria-label="Estatísticas do jogador">
+        <div class="stat"><small>MASSA</small><strong id="massDisplay">0</strong></div>
+        <div class="stat"><small>PONTUAÇÃO</small><strong id="scoreDisplay">0</strong></div>
+        <div class="stat"><small>TEMPO</small><strong id="timeDisplay">00:00</strong></div>
+      </div>
+      <button
+        id="controlsHelp"
+        class="help-button"
+        type="button"
+        title="Ver controles"
+        aria-label="Ver controles"
+        aria-controls="helpToast"
+        aria-expanded="false"
+      >?</button>
+    </header>
+
+    <aside id="leaderboard" class="panel leaderboard" aria-label="Classificação">
+      <h2>MAIORES CÉLULAS</h2>
+      <ol id="leaderboardList"><li>Entre para jogar</li></ol>
+    </aside>
+
+    <aside id="botStatsPanel" class="panel bot-stats-panel">
+      <div class="bot-panel-header">
+        <div class="bot-panel-title">
+          <span class="eyebrow">IA ADAPTATIVA</span>
+          <h2>ESTATÍSTICAS DOS BOTS</h2>
+        </div>
+        <button
+          id="botStatsToggle"
+          class="icon-button collapse-button"
+          type="button"
+          aria-label="Minimizar estatísticas dos bots"
+          aria-expanded="true"
+          aria-controls="botStatsContent"
+          title="Minimizar estatísticas dos bots"
+        >−</button>
+      </div>
+
+      <div class="bot-panel-actions">
+        <button id="botDebugToggle" class="utility-button" type="button" aria-pressed="false">
+          <span class="button-dot" aria-hidden="true"></span>Debug visual
+        </button>
+        <button id="resetBotStats" class="utility-button reset-button" type="button" title="Limpar aprendizado e estatísticas dos bots">
+          Resetar dados
+        </button>
+      </div>
+
+      <div id="botStatsContent">
+        <div class="bot-stats-grid">
+          <section class="bot-stat-card bot-aggressive" aria-labelledby="aggressiveTitle">
+            <h3 id="aggressiveTitle"><span class="profile-dot"></span>Aggressive</h3>
+            <div class="metric-grid">
+              <div class="metric"><span>Ataques</span><strong id="aggressiveAttacks">0</strong></div>
+              <div class="metric"><span>Sucessos</span><strong id="aggressiveSuccess">0</strong></div>
+              <div class="metric"><span>Fracassos</span><strong id="aggressiveFailed">0</strong></div>
+              <div class="metric"><span>Pendentes</span><strong id="aggressivePending">0</strong></div>
+              <div class="metric"><span>Taxa de sucesso</span><strong id="aggressiveRate">0%</strong></div>
+              <div class="metric"><span>Mortes</span><strong id="aggressiveDeaths">0</strong></div>
+              <div class="metric"><span>Massa ganha</span><strong id="aggressiveGained">0</strong></div>
+              <div class="metric"><span>Massa perdida</span><strong id="aggressiveLost">0</strong></div>
+              <div class="metric metric-wide"><span>Recompensa acumulada</span><strong id="aggressiveReward">0</strong></div>
+            </div>
+            <div class="learning-title">PERSONALIDADE APRENDIDA</div>
+            <div class="learning-grid">
+              <div class="learning-entry"><div><span>Agressividade</span><strong id="aggressiveAggression">0,00</strong></div><div class="learning-bar"><div id="aggressiveAggressionBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Tolerância a risco</span><strong id="aggressiveRisk">0,00</strong></div><div class="learning-bar"><div id="aggressiveRiskBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Paciência</span><strong id="aggressivePatience">0,00</strong></div><div class="learning-bar"><div id="aggressivePatienceBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Curiosidade</span><strong id="aggressiveCuriosity">0,00</strong></div><div class="learning-bar"><div id="aggressiveCuriosityBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Precisão</span><strong id="aggressivePrecision">0,00</strong></div><div class="learning-bar"><div id="aggressivePrecisionBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Impulsividade</span><strong id="aggressiveImpulsivity">0,00</strong></div><div class="learning-bar"><div id="aggressiveImpulsivityBar" class="learning-fill"></div></div></div>
+            </div>
+          </section>
+
+          <section class="bot-stat-card bot-strategic" aria-labelledby="strategicTitle">
+            <h3 id="strategicTitle"><span class="profile-dot"></span>Strategic</h3>
+            <div class="metric-grid">
+              <div class="metric"><span>Ataques</span><strong id="strategicAttacks">0</strong></div>
+              <div class="metric"><span>Sucessos</span><strong id="strategicSuccess">0</strong></div>
+              <div class="metric"><span>Fracassos</span><strong id="strategicFailed">0</strong></div>
+              <div class="metric"><span>Pendentes</span><strong id="strategicPending">0</strong></div>
+              <div class="metric"><span>Taxa de sucesso</span><strong id="strategicRate">0%</strong></div>
+              <div class="metric"><span>Mortes</span><strong id="strategicDeaths">0</strong></div>
+              <div class="metric"><span>Massa ganha</span><strong id="strategicGained">0</strong></div>
+              <div class="metric"><span>Massa perdida</span><strong id="strategicLost">0</strong></div>
+              <div class="metric metric-wide"><span>Recompensa acumulada</span><strong id="strategicReward">0</strong></div>
+            </div>
+            <div class="learning-title">PERSONALIDADE APRENDIDA</div>
+            <div class="learning-grid">
+              <div class="learning-entry"><div><span>Agressividade</span><strong id="strategicAggression">0,00</strong></div><div class="learning-bar"><div id="strategicAggressionBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Tolerância a risco</span><strong id="strategicRisk">0,00</strong></div><div class="learning-bar"><div id="strategicRiskBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Paciência</span><strong id="strategicPatience">0,00</strong></div><div class="learning-bar"><div id="strategicPatienceBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Curiosidade</span><strong id="strategicCuriosity">0,00</strong></div><div class="learning-bar"><div id="strategicCuriosityBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Precisão</span><strong id="strategicPrecision">0,00</strong></div><div class="learning-bar"><div id="strategicPrecisionBar" class="learning-fill"></div></div></div>
+              <div class="learning-entry"><div><span>Impulsividade</span><strong id="strategicImpulsivity">0,00</strong></div><div class="learning-bar"><div id="strategicImpulsivityBar" class="learning-fill"></div></div></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <div class="minimap-wrap panel">
+      <span class="mini-title">MAPA DA ARENA</span>
+      <canvas id="minimap" width="160" height="160" aria-label="Minimapa da partida"></canvas>
+    </div>
+
+    <div id="helpToast" class="help-toast hidden" role="status">
+      <b>Controles</b>
+      <span><kbd>MOUSE</kbd> mover</span>
+      <span><kbd>ESPAÇO</kbd> dividir</span>
+      <span><kbd>W</kbd> ejetar massa</span>
+      <span><kbd>ESC</kbd> pausar</span>
+      <small>Role a roda do mouse para ajustar o zoom.</small>
+    </div>
+  </div>
+
+  <div id="startScreen" class="screen">
+    <div class="dialog start-dialog">
+      <div class="eyebrow">ARENA LOCAL · SEM INTERNET</div>
+      <h1>Entre na <span>arena.</span></h1>
+      <p>Consuma partículas, cresça e enfrente bots com inteligência adaptativa.</p>
+
+      <label for="playerName">Seu nome</label>
+      <input type="text" id="playerName" maxlength="16" value="Jogador" placeholder="Seu nome" autocomplete="off">
+
+      <label for="colorPicker">Cor da célula</label>
+      <div id="colorPicker" class="color-row" aria-label="Escolha a cor da célula"></div>
+
+      <button id="playBtn" class="play-button" type="button">JOGAR NORMAL <span>→</span></button>
+      <div class="mode-grid">
+        <button id="btnSurvival" class="mode-button" type="button"><strong>Sobrevivência</strong><small>Jogue até ser eliminado</small></button>
+        <button id="btnSpectator" class="mode-button" type="button"><strong>Espectador</strong><small>Observe os bots em ação</small></button>
+        <button id="btnTeamBattle" class="mode-button mode-wide" type="button"><strong>Agressivos vs Estratégicos</strong><small>Assista à disputa entre os perfis</small></button>
+      </div>
+      <div class="controls-hint"><kbd>MOUSE</kbd> mover <kbd>ESPAÇO</kbd> dividir <kbd>W</kbd> ejetar <kbd>ESC</kbd> pausar</div>
+    </div>
+  </div>
+
+  <div id="gameOverScreen" class="screen hidden">
+    <div class="dialog death-dialog">
+      <div class="eyebrow">FIM DE JOGO</div>
+      <h1>Você foi <span>consumido.</span></h1>
+      <div class="final-stats">
+        <div><small>PONTUAÇÃO MÁXIMA</small><strong id="finalScore">0</strong></div>
+        <div><small>TEMPO</small><strong id="finalTime">00:00</strong></div>
+      </div>
+      <button id="restartBtn" class="play-button" type="button">JOGAR NOVAMENTE <span>→</span></button>
+      <button id="spectatorBtn" class="mode-button spectator-action" type="button">Continuar como espectador</button>
+    </div>
+  </div>
+
+  <div id="pauseScreen" class="screen hidden">
+    <div class="dialog pause-dialog">
+      <div class="eyebrow">PARTIDA PAUSADA</div>
+      <h1>Respire. <span>Planeje.</span></h1>
+      <p>Retome sua partida ou escolha outra forma de acompanhar a arena.</p>
+      <button id="continueBtn" class="play-button" type="button">CONTINUAR <span>→</span></button>
+      <button id="exitSpectatorBtn" class="mode-button spectator-action" type="button">Sair do modo espectador</button>
+      <button id="mainMenuBtn" class="mode-button spectator-action" type="button">Voltar ao menu inicial</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -239,13 +239,39 @@ body, html {
   overflow: visible;
 }
 
-#botStatsPanel h3 {
-  text-align: center;
-  font-size: 0.9rem;
-  text-transform: uppercase;
+.bot-stats-header {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: center;
   margin-bottom: 10px;
   padding-bottom: 7px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.bot-stats-header h3 {
+  grid-column: 2;
+  text-align: center;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.bot-stats-toggle {
+  grid-column: 1;
+  grid-row: 1;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f9fafb;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.bot-stats-toggle:hover {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 .bot-stats-grid {
